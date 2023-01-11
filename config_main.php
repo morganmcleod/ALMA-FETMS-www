@@ -44,6 +44,12 @@ switch ($site_hostname) {
         $beameff_64 = "C:/wamp64/www/ALMA-FETMS-beameff/WinExe/beam_eff2.exe";
         break;
 
+    case "webapps.cv.nrao.edu":
+        $url_root .= "ntc/ALMA-FETMS-www/";
+        $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
+        $GNUPLOT_VER = 4.9;
+        break;
+
     case "localhost":
         $url_root .= "";
         $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';

@@ -6,6 +6,7 @@ Export to *
 *.a
 *.exe
 cca_datafiles
+wca_datafiles
 test_datafiles
 mmcl_datafiles
 beameff_64
