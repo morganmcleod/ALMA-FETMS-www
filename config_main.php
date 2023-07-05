@@ -19,9 +19,11 @@ $site_hostname = $_SERVER['SERVER_NAME'];
 
 switch ($site_hostname) {
     case getenv('PHP_HOSTNAME'):
+    case "localhost":
         $url_root .= "fetms/";
         $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
         $beameff_64 = $rootdir_data . "FEConfig/bp/beameff/beameff2_64";
+        $GNUPLOT_VER = 5.4;
         break;
 
     case "fetms-rhel8.osf.alma.cl":
@@ -31,6 +33,13 @@ switch ($site_hostname) {
         $GNUPLOT_VER = 5.2;
         break;
 
+    case "200.2.0.121":
+        $url_root .= "fetms/";
+        $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
+        $beameff_64 = $rootdir_data . "FEConfig/bp/beameff/beameff2_64";
+        $GNUPLOT_VER = 5.2;
+        break;
+    
     case "webtest.cv.nrao.edu":
         // $FETMS_CCA_MODE = true;
         $url_root .= "php/ntc/ws-mtm/ALMA-FETMS-www/";
@@ -44,7 +53,7 @@ switch ($site_hostname) {
         $GNUplot = $GNUPLOT = 'C:/gnuplot/bin/gnuplot.exe';
         $beameff_64 = "C:/wamp64/www/ALMA-FETMS-beameff/WinExe/beam_eff2.exe";
         break;
-
+    
     case "webapps.cv.nrao.edu":
         $url_root .= "ntc/ALMA-FETMS-www/";
         $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
@@ -54,12 +63,6 @@ switch ($site_hostname) {
     case "localhost":
         $url_root .= "";
         $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
-        break;
-    case "junco":
-        $FETMS_CCA_MODE = false;
-        $url_root .= "ALMA-FETMS-www/";
-        $GNUplot = $GNUPLOT = 'C:/gnuplot/bin/gnuplot.exe';
-        $beameff_64 = "C:/wamp64/www/ALMA-FETMS-beameff/WinExe/beam_eff2.exe";
         break;
 
     default:
@@ -88,3 +91,4 @@ $cca_url_directory = $url_root    . "test_datafiles/";
 
 $wca_write_directory = $rootdir_data . "test_datafiles/";
 $wca_url_directory   = $url_root  . "test_datafiles/";
+

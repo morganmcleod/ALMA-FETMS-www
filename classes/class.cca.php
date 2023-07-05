@@ -307,26 +307,29 @@ class CCA extends FEComponent {
 
         $output .= $mstring;
 
-
-        $output .= "MixerParams=" . (count($this->MixerParams)) . "\r\n";
-
-        for ($i = 0; $i  < (count($this->MixerParams)); $i++) {
-            if ($i < 9) {
-                $mstring = "MixerParam0" . ($i + 1) . "=";
+        if (!$this->MixerParams) {
+            $output .= "MixerParams=0\r\n";
+        } else {
+            $output .= "MixerParams=" . (count($this->MixerParams)) . "\r\n";
+    
+            for ($i = 0; $i  < (count($this->MixerParams)); $i++) {
+                if ($i < 9) {
+                    $mstring = "MixerParam0" . ($i + 1) . "=";
+                }
+                if ($i >= 9) {
+                    $mstring = "MixerParam" . ($i + 1) . "=";
+                }
+                $mstring .= number_format($this->MixerParams[$i]->lo, 3) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->vj01, 3) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->vj02, 3) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->vj11, 3) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->vj12, 3) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->ij01, 2) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->ij02, 2) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->ij11, 2) . ",";
+                $mstring .= number_format($this->MixerParams[$i]->ij12, 2) . "\r\n";
+                $output .= $mstring;
             }
-            if ($i >= 9) {
-                $mstring = "MixerParam" . ($i + 1) . "=";
-            }
-            $mstring .= number_format($this->MixerParams[$i]->lo, 3) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->vj01, 3) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->vj02, 3) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->vj11, 3) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->vj12, 3) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->ij01, 2) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->ij02, 2) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->ij11, 2) . ",";
-            $mstring .= number_format($this->MixerParams[$i]->ij12, 2) . "\r\n";
-            $output .= $mstring;
         }
 
         $numpa = 4;
@@ -944,7 +947,7 @@ class CCA extends FEComponent {
 
     public function Delete_ALL_TestData() {
         $q = "SELECT keyId FROM TestData_header
-              WHERE keyFacility = '$this->fc' AND fkFE_Components = '$this->keyId';";
+              WHERE keyFacility = '$this->fc' AND fkFE_Components = '$this->keyId' AND fkDataStatus = 7;";
         $r = mysqli_query($this->dbConnection, $q);
 
         $keyList = "(";
@@ -1357,12 +1360,12 @@ class CCA extends FEComponent {
             if (is_numeric(substr($tempArray[0], 0, 1))) {
 
                 // Check for import only cryogenic temps:
-                if ($tempArray[3] <= 15) {
+                if ($tempArray[3] <= 20) {
 
                     // Upload row implementation varies by band:
                     if ($band == 1)
                         $this->UploadPreampParamsB1($tempArray);
-                    else if ($band >= 3 && $band <= 10)
+                    else if ($band >= 2 && $band <= 10)
                         $this->UploadPreampParamsB3to10($tempArray);
                 }
             }
