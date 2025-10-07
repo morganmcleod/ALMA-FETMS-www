@@ -29,6 +29,7 @@ class TestData_header extends GenericTable {
     public $Meas_SWVer;
     public $Plot_SWVer;
     public $UseForPAI;
+    public $Updated_At;
 
     // Foreign data
     public $testDataType;
@@ -108,9 +109,24 @@ class TestData_header extends GenericTable {
         return str_replace("'", "", $textBefore . $this->fetms);
     }
 
+    public function changeArchiveStatus($archive = false) {
+        $currentStatus = (int)$this->fkDataStatus;
+        $dataType = $currentStatus % 100;
+        if ($archive) {
+            $this->fkDataStatus = $dataType + 100;
+        } else {
+            $this->fkDataStatus = $dataType;
+        }
+        if($currentStatus != (int)$this->fkDataStatus){
+            $this->Updated_At = date('Y-m-d H:i:s');
+        }
+        $this->Update();
+    }
+
     public function displayTestDataButtons() {
         $showrawurl = "testdata.php?showrawdata=1&keyheader={$this->keyId}&fc={$this->fc}";
         $drawurl = "testdata.php?drawplot=1&keyheader={$this->keyId}&fc={$this->fc}";
+        $changearchivestatus = "updateArchiveStatus.php?keyheader={$this->keyId}&fc={$this->fc}";
         $exportcsvurl = "export_to_csv.php?keyheader={$this->keyId}&fc={$this->fc}";
         if ($this->frontEnd) {
             $fesn = $this->frontEnd->SN;
@@ -162,57 +178,6 @@ class TestData_header extends GenericTable {
                 }
                 break;
 
-            case '28':
-                //cryo pas
-                echo "
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$showrawurl' class='button blue2 bigrounded'
-                        <span style='width:90px'>Show Raw Data</span></a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$exportcsvurl' class='button blue2 bigrounded'
-                        <span style='width:90px'>Export CSV</span></a>
-                        </td>
-                    </tr>";
-                break;
-
-            case '52':
-                //cryo first cooldown
-                echo "
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$showrawurl' class='button blue2 bigrounded'
-                        <span style='width:90px'>Show Raw Data</span></a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$exportcsvurl' class='button blue2 bigrounded'
-                        <span style='width:90px'>Export CSV</span></a>
-                        </td>
-                    </tr>";
-                break;
-
-            case '53':
-                //cryo first warmup
-                echo "
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$showrawurl' class='button blue2 bigrounded'
-                        <span style='width:130px'>Show Raw Data</span></a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                        <a style='width:100px' href='$exportcsvurl' class='button blue2 bigrounded'
-                        <span style='width:90px'>Export CSV</span></a>
-                        </td>
-                    </tr>";
-                break;
-
             default:
                 echo "
                     <tr>
@@ -245,26 +210,26 @@ class TestData_header extends GenericTable {
                 }
                 break;
         }
-        echo "</table>";
-    }
-
-    public function Display_Data_Cryostat($datatype) {
-        //Array of TestData_header objects (TestData_header)
-        //[1] = First Rate of Rise
-        //[2] = Warmup
-        //[3] = Cooldown
-        //[4] = Final Rate of Rise
-        //[5] = Rate of Rise after adding CCA
-
-        $c = new Cryostat($this->fkFE_Components, $this->fc);
-        echo "<table>";
-
-        $pic_rateofrise = $c->tdheaders[$datatype]->subheader->pic_rateofrise;
-        $pic_pressure = $c->tdheaders[$datatype]->subheader->pic_pressure;
-        $pic_temperature = $c->tdheaders[$datatype]->subheader->pic_temperature;
-        if (!empty($pic_rateofrise)) echo "<tr><td><img src='{$pic_rateofrise}'></td></tr>";
-        if (!empty($pic_pressure)) echo "<tr><td><img src='{$pic_pressure}'></td></tr>";
-        if (!empty($pic_temperature)) echo "<tr><td><img src='{$pic_temperature}'></td></tr>";
+        $dataStatus = (int)$this->fkDataStatus;
+        if ($dataStatus < 100) {
+            $changearchivestatus .= '&archive=true';
+            echo "
+                <tr>
+                    <td>
+                    <a style='width:100px' href='$changearchivestatus' class='button blue2 biground'>
+                    <span style='width:90px'>Archive Test</span></a>
+                    </td>
+                </tr>";
+        } else {
+            $changearchivestatus .= '&archive=false';
+            echo "
+                <tr>
+                    <td>
+                    <a style='width:100px' href='$changearchivestatus' class='button blue2 biground'>
+                    <span style='width:90px'>Unarchive Test</span></a>
+                    </td>
+                </tr>";
+        }
         echo "</table>";
     }
 
@@ -308,40 +273,13 @@ class TestData_header extends GenericTable {
                 $finelosweep->displayPlots();
                 unset($finelosweep);
                 break;
-
-            case 50:
-                //Cryostat First Rate of Rise
+            case 61:
+                //Cryostat Cooldown
                 $this->Display_DataForm();
                 echo "<br>";
-                $this->Display_Data_Cryostat(1);
-                $showPlots = true;
-                break;
-            case 52:
-                //Cryostat First Cooldown
-                $this->Display_DataForm();
-                echo "<br>";
-                $this->Display_Data_Cryostat(3);
-                $showPlots = true;
-                break;
-            case 53:
-                //Cryostat First Warmup
-                $this->Display_DataForm();
-                echo "<br>";
-                $this->Display_Data_Cryostat(2);
-                $showPlots = true;
-                break;
-            case 54:
-                //Cryostat Final Rate of Rise
-                $this->Display_DataForm();
-                echo "<br>";
-                $this->Display_Data_Cryostat(4);
-                $showPlots = true;
-                break;
-            case 25:
-                //Cryostat Rate of Rise After adding Vacuum Equipment
-                $this->Display_DataForm();
-                echo "<br>";
-                $this->Display_Data_Cryostat(5);
+                $cryo = new Cryostat($this->fkFE_Components, $this->fc);
+                $cryo->DisplayCoolDownPlots($this);
+                unset($cryo);
                 $showPlots = true;
                 break;
             case 45:
@@ -450,36 +388,12 @@ class TestData_header extends GenericTable {
                 $html[0] .= $finelosweep->DisplayPlots_html();
                 unset($finelosweep);
                 break;
-
-            case 50:
-                //Cryostat First Rate of Rise
-                $html[0] = $this->Display_DataForm_html();
-                $this->Display_Data_Cryostat(1);
-                $showPlots = true;
-                break;
-            case 52:
-                //Cryostat First Cooldown
-                $html[0] = $this->Display_DataForm_html();
-                $this->Display_Data_Cryostat(3);
-                $showPlots = true;
-                break;
-            case 53:
-                //Cryostat First Warmup
-                $html[0] = $this->Display_DataForm_html();
-                $html[0] = $this->Display_Data_Cryostat(2);
-                $showPlots = true;
-                break;
-            case 54:
-                //Cryostat Final Rate of Rise
-                $html[0] = $this->Display_DataForm_html();
-                $this->Display_Data_Cryostat(4);
-                $showPlots = true;
-                break;
-            case 25:
-                //Cryostat Rate of Rise After adding Vacuum Equipment
-                $html[0] = $this->Display_DataForm_html();
-                $this->Display_Data_Cryostat(5);
-                $showPlots = true;
+            case 61:
+                //Cryostat Cooldown
+                $html[0] = $this->Display_DataSetNotes_html();
+                $cryo = new Cryostat($this->fkFE_Components, $this->fc);
+                $html[0] .= $cryo->DisplayCoolDownPlots_html($this);
+                unset($cryo);
                 break;
             case 45:
                 //WCA Amplitude Stability
@@ -673,19 +587,6 @@ class TestData_header extends GenericTable {
 
         $preCols = "";
 
-        switch ($this->Component->fkFE_ComponentType) {
-            case 6:
-                //Cryostat
-                $q = "SELECT keyId FROM TEST_Cryostat_data_SubHeader
-                      WHERE fkHeader = $this->keyId;";
-                $r = mysqli_query($this->dbConnection, $q);
-                $fkHeader = ADAPT_mysqli_result($r, 0, 0);
-                $qgetdata = "SELECT * FROM {$this->testDataTableName}
-                             WHERE fkSubHeader = {$fkHeader}
-                             AND fkFacility = {$this->fc};";
-                break;
-        }
-
         switch ($this->fkTestData_Type) {
             case 57:
                 //LO Lock test
@@ -725,36 +626,39 @@ class TestData_header extends GenericTable {
                 $preCols = "Pol";
                 $this->testDataTableName = 'TEST_FineLOSweep';
                 break;
+
+            case 61:
+                //Cryostat cool-down
+                $qgetdata = "SELECT * FROM {$this->testDataTableName}
+                                WHERE fkTestDataHeader = {$fkHeader}
+                                AND fkFacility = {$this->fc};";
+                break;
         }
 
         $q = "SHOW COLUMNS FROM $this->testDataTableName;";
         $r = mysqli_query($this->dbConnection, $q);
 
-        echo        "<table id = 'table1'>";
+        echo "<table id = 'table1'>";
 
         if ($preCols) {
-            echo "
-                <th>$preCols</th>";
+            echo "<th>$preCols</th>";
         }
 
         while ($row = mysqli_fetch_array($r)) {
-            echo "
-                <th>$row[0]</th>";
+            echo "<th>$row[0]</th>";
         }
-
 
         $r = mysqli_query($this->dbConnection, $qgetdata);
-        while ($row = mysqli_fetch_array($r)) {
-            echo "<tr>";
-            for ($i = 0; $i < count($row) / 2; $i++) {
-                echo "<td>$row[$i]</td>";
+        if ($r) {
+            while ($row = mysqli_fetch_array($r)) {
+                echo "<tr>";
+                for ($i = 0; $i < count($row) / 2; $i++) {
+                    echo "<td>$row[$i]</td>";
+                }
+                echo "</tr>";
             }
-            echo "</tr>";
         }
-
         echo "</table>";
-
-        //echo "</div>";
     }
 
     public function AutoDrawThis() {
@@ -787,11 +691,12 @@ class TestData_header extends GenericTable {
             case 58:     // Noise temperature
             case 59:    // fine LO sweep
             case 42:    //CCA cartridge PAI plots
+            case 61:    //Cryostat cooldown
                 return false;
 
             case 39:    // I-V Curve
             case 57:     // LO lock test
-            default:
+                default:
                 return true;
         }
     }
@@ -922,7 +827,7 @@ class TestData_header extends GenericTable {
 
             case "44":
                 //AM Noise
-                $this->Plot_WCA(45);
+                $this->Plot_WCA(44);
                 break;
             case "45":
                 //Amplitude Stability
@@ -961,7 +866,22 @@ class TestData_header extends GenericTable {
                 $ccair->drawPlot();
                 unset($ccair);
                 break;
+
+            case "61":
+                //Cryostat cool-down
+                $this->Plot_Cryostat(61);
+                break;
         }
+    }
+
+    public function Plot_Cryostat($datatype) {
+         $cryo = new Cryostat($this->fkFE_Components, $this->fc);
+         switch ($datatype) {
+             case 61:
+                 $cryo->Plot_Cooldown($this);
+                 break;
+        }
+        unset($cryo);
     }
 
     public function Plot_WCA($datatype) {

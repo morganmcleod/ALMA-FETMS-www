@@ -39,7 +39,7 @@ switch ($_SERVER['SERVER_NAME']) {
         die("Unknown database credentials for server'" . $_SERVER['SERVER_NAME'] . "'");
 }
 
-$dbConnection = mysqli_connect($dbserver, $dbusername, $dbpassword);
+$dbConnection = mysqli_connect($dbserver, $dbusername, $dbpassword, $dbname, $port);
 if (!$dbConnection) {
     echo "<font size='+2' color='#ff0000' face='serif'><h><b>";
     die('Could not connect to MySQL: ' . ((is_object($GLOBALS["___mysqli_ston"])) ? mysqli_error($GLOBALS["___mysqli_ston"]) : (($___mysqli_res = mysqli_connect_error()) ? $___mysqli_res : false)));
@@ -62,14 +62,14 @@ function site_getDbConnection() {
     return $dbConnection;
 }
 
-function site_warnProductionDb($dbname) {
+function site_warnProductionDb($dbname, $dbserver, $port) {
     $server = $_SERVER['SERVER_NAME'];
     if (
-        $server == 'localhost' || $server == 'junco' ||
+        $server == 'localhost' || $server == 'erl13' ||
         $server == 'webtest.cv.nrao.edu' || $server == 'webtest2.cv.nrao.edu'
     ) {
         echo "<font size='+2' color='#ff0000' face='serif'><h><b>
-        On $server using database $dbname
+        On $server using database $dbname on host $dbserver:$port
         </b></h></font>";
     }
 }
@@ -84,3 +84,4 @@ function ADAPT_mysqli_result($res, $row, $field = 0) {
 }
 
 ?>
+

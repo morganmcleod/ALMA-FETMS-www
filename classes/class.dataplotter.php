@@ -143,7 +143,7 @@ class DataPlotter extends GenericTable {
                 'token' => getenv("STORAGE_TOKEN")
             )
         ));
-        curl_exec($ch);
+        $bool_val = curl_exec($ch);
         unlink($imagepath);
     }
 
@@ -761,7 +761,6 @@ class DataPlotter extends GenericTable {
     public function Plot_CCA_IVCurve() {
         require(site_get_config_main());
         $this->writedirectory = $cca_write_directory;
-        $this->url_directory = $cca_url_directory;
         $TestData_Id = $this->TestDataHeader->keyId;
 
         $TS = $this->TestDataHeader->TS;
@@ -914,7 +913,6 @@ class DataPlotter extends GenericTable {
         $imagedirectory = $this->writedirectory . $filesDir;
         $data_file = $imagedirectory . "wkm_amp_data.txt";
         $plot_command_file = $imagedirectory . "wkm_amp_command_tdh$TestData_Id.txt";
-        $this->url_directory = $filesDir;
 
         // True if this receiver band uses all four IF outputs:
         $is2SB = !($band == 1 || $band == 9 || $band == 10);
@@ -1005,7 +1003,7 @@ class DataPlotter extends GenericTable {
         $fLO = $wsub->GetValue('lo');
 
         $imagename = "WorkmanshipAmplitude_band" . $this->TestDataHeader->Band . "_" . $this->FEcfg . "_" . $TestData_Id . ".png";
-        $image_url = $this->url_directory . "$imagename";
+        $image_url = $filesDir . "$imagename";
         $plot_title = "Workmanship Amplitude, FE" . $this->TestDataHeader->Component->SN
             . " Band " . $this->TestDataHeader->Band
             . ", LO " . $fLO . " GHz";
@@ -1044,14 +1042,31 @@ class DataPlotter extends GenericTable {
         $fetms = $this->TestDataHeader->GetFetmsDescription(" at: ");
         fwrite($fh, "set label 'Measured$fetms $this->measdate, FE Configuration $this->FEcfg ' at screen 0.01, 0.04\r\n");
 
-        $plot_string = "plot '$data_file' using 1:2 title 'Tilt Angle' with points pt 1 ps 0.2 axis x1y2";
-        $plot_string .= ", '$data_file'  using 1:3 title 'Pol 0, USB Power' with lines axis x1y1";
-        if ($is2SB) {
-            $plot_string .= ", '$data_file'  using 1:4 title 'Pol 0, LSB Power' with lines axis x1y1";
+        $IF0_Atten = $wsub->GetValue('IF0_Atten');
+        $IF1_Atten = $wsub->GetValue('IF1_Atten');
+        $IF2_Atten = $wsub->GetValue('IF2_Atten');
+        $IF3_Atten = $wsub->GetValue('IF3_Atten');
+        if (!empty($IF0_Atten)) {
+            fwrite($fh, "set label 'Pol0, USB Atten: " . $IF0_Atten . " dB' at screen 0.75, 0.65\r\n");
         }
-        $plot_string .= ", '$data_file'  using 1:5 title 'Pol 1, USB Power' with lines axis x1y1";
+        if ($is2SB && !empty($IF2_Atten)) {
+            fwrite($fh, "set label 'Pol0, LSB Atten: " . $IF2_Atten . " dB' at screen 0.75, 0.61\r\n");
+        }
+        if (!empty($IF1_Atten)) {
+            fwrite($fh, "set label 'Pol1, USB Atten: " . $IF1_Atten . " dB' at screen 0.75, 0.57\r\n");
+        }
+        if ($is2SB && !empty($IF3_Atten)) {
+            fwrite($fh, "set label 'Pol1, LSB Atten: " . $IF3_Atten . " dB' at screen 0.75, 0.53\r\n");
+        }
+
+        $plot_string = "plot '$data_file' using 1:2 title 'Tilt Angle' with points pt 1 ps 0.2 axis x1y2";
+        $plot_string .= ", '$data_file'  using 1:3 title 'Pol0, USB Power' with lines axis x1y1";
         if ($is2SB) {
-            $plot_string .= ", '$data_file'  using 1:6 title 'Pol 1, LSB Power' with lines axis x1y1";
+            $plot_string .= ", '$data_file'  using 1:4 title 'Pol0, LSB Power' with lines axis x1y1";
+        }
+        $plot_string .= ", '$data_file'  using 1:5 title 'Pol1, USB Power' with lines axis x1y1";
+        if ($is2SB) {
+            $plot_string .= ", '$data_file'  using 1:6 title 'Pol1, LSB Power' with lines axis x1y1";
         }
 
         $plot_string .= "\r\n";
@@ -1082,7 +1097,6 @@ class DataPlotter extends GenericTable {
         $imagedirectory = $this->writedirectory . $filesDir;
         $data_file = $imagedirectory . "wkm_temp_data.txt";
         $plot_command_file = $imagedirectory . "wkm_temp_command_tdh$TestData_Id.txt";
-        $this->url_directory = $filesDir;
 
         if (!file_exists($imagedirectory)) {
             mkdir($imagedirectory);
@@ -1163,11 +1177,12 @@ class DataPlotter extends GenericTable {
         //Get the measurement LO frequency:
         $fLO = $wsub->GetValue('lo');
 
+        $filesDir = "workmanship/";
         $imagename = "WorkAmpTemperatures_band" . $this->TestDataHeader->Band . "_" . $this->FEcfg . "_" . $TestData_Id . ".png";
         if ($fifteenKStage)
-            $image_url = $this->url_directory . "15K_$imagename";
+            $image_url = $filesDir . "15K_$imagename";
         else
-            $image_url = $this->url_directory . "$imagename";
+            $image_url = $filesDir . "$imagename";
         $plot_title = "Workmanship Temperatures, FE" . $this->TestDataHeader->Component->SN;
         if ($band)
             $plot_title .= " Band $band, LO $fLO GHz";
@@ -1250,19 +1265,12 @@ class DataPlotter extends GenericTable {
 
     public function Plot_WorkmanshipPhase() {
         require(site_get_config_main());
-        $this->writedirectory = $main_write_directory  . "FE_" . $this->TestDataHeader->Component->SN . "/";
         $this->writedirectory = $main_write_directory;
         if (!file_exists($this->writedirectory)) {
             mkdir($this->writedirectory);
         }
-
-        $this->url_directory = $main_url_directory  . "FE_" . $this->TestDataHeader->Component->SN . "/";
-        $this->url_directory = $main_url_directory;
-        if (!file_exists($this->url_directory)) {
-            mkdir($this->url_directory);
-        }
+    
         $TestData_Id = $this->TestDataHeader->keyId;
-
         $datafile_count = 0;
 
         $r = $this->db_pull->q(5, $TestData_Id, $this->fc);
@@ -1272,12 +1280,8 @@ class DataPlotter extends GenericTable {
         $subheader_id = $this->db_pull->q_other('sh', NULL, $TestData_Id);
         $wsub = new GenericTable('TEST_Workmanship_Phase_SubHeader', $subheader_id, 'keyTEST_Workmanship_Phase_SubHeader');
 
-
-        $l = new Logger('CLASSDATAPLOTTER.txt');
-
-
         // Get array of phase values and unwrap, to determine offset value for plotting.
-        $r = $this->db_pull->q(6, $TestData_Id, $this->fc, NULL, $l);
+        $r = $this->db_pull->q(6, $TestData_Id, $this->fc, NULL, NULL);
 
         if (mysqli_num_rows($r) > 1) {
             $row = mysqli_fetch_array($r);
@@ -1297,7 +1301,6 @@ class DataPlotter extends GenericTable {
             $minphase = min($phases);
             $phasemid = 0.5 * ($maxphase + $minphase);
 
-            $l->WriteLogFile("Max=$maxphase min=$minphase mid=$phasemid");
         }
         $imagedirectory = $this->writedirectory . "FE_" . $this->TestDataHeader->Component->SN . "/";
         if (!file_exists($imagedirectory)) {
@@ -1323,9 +1326,12 @@ class DataPlotter extends GenericTable {
 
         //Write command file for gnuplot
         $plot_command_file = $imagedirectory . "wkm_phase_command_tdh$TestData_Id.txt.txt";
-
-        $imagename = "WorkmanshipPhase_band" . $this->TestDataHeader->Band . "_" . date("Ymd_G_i_s") . ".png";
-        $image_url = $this->url_directory . "FE_" . $this->TestDataHeader->Component->SN . "/$imagename";
+        
+        $filesDir = "workmanship/";
+        $imagename = "WorkmanshipPhase_band" . $this->TestDataHeader->Band . "_" . $this->FEcfg . "_" . $this->TestDataHeader->keyId . ".png";
+        $image_url = $filesDir . $imagename;
+        $this->TestDataHeader->PlotURL = $image_url;
+        $this->TestDataHeader->Update();
 
         $sb = "USB";
         if ($wsub->GetValue('sb') == 2) {
@@ -1371,7 +1377,6 @@ class DataPlotter extends GenericTable {
         //$plot_string = "plot '$data_file' using 1:2 title 'Tilt Angle' with points pt 1 ps 0.2 axis x1y2";
         //$plot_string .= ", '$data_file'  using 1:3 title 'Phase' with points pt 1 ps 0.2 axis x1y1";
 
-
         $plot_string .= "\r\n";
         fwrite($fh, $plot_string);
         fclose($fh);
@@ -1379,6 +1384,8 @@ class DataPlotter extends GenericTable {
 
         $CommandString = "$GNUPLOT $plot_command_file";
         system($CommandString);
+        $this->sendImage($imagepath, "workmanship/");
+        unlink($plot_command_file);
     }
 
 
@@ -1387,7 +1394,6 @@ class DataPlotter extends GenericTable {
 
         $td_header = $this->TestDataHeader->keyId;
         $this->writedirectory = $main_write_directory;
-        $this->url_directory = $main_url_directory;
         $plot_title = "Pol Angles  FE-" . $this->FESN . ", Band " . $this->TestDataHeader->Band;
 
         /**********************
@@ -1396,11 +1402,8 @@ class DataPlotter extends GenericTable {
         $min0 = 999;
         $min1 = 999;
 
-
-
         $data_file = $this->writedirectory . "polangle_data" . $this->TestDataHeader->keyId . ".txt";
         $fh = fopen($data_file, 'w');
-
 
         $rdata = $this->db_pull->qdata(1, $td_header, $this->fc);
         while ($rowdata = mysqli_fetch_array($rdata)) {
@@ -1437,12 +1440,14 @@ class DataPlotter extends GenericTable {
         }
         $imagename = "polangleFE" . $this->FESN . "_Band" . $this->TestDataHeader->Band . "_tdh" . $this->TestDataHeader->keyId . ".png";
         $imagepath = $imagedirectory . $imagename;
-
-
+        $image_url = "polangles/$imagename";
+        
+        $this->TestDataHeader->PlotURL = $image_url;
+        $this->TestDataHeader->Update();
 
         //Write command file
-        $commandfile = $this->writedirectory . "polangle_commands_tdh$td_header.txt";
-        $fh = fopen($commandfile, 'w');
+        $plot_command_file = $this->writedirectory . "polangle_commands_tdh$td_header.txt";
+        $fh = fopen($plot_command_file, 'w');
         fwrite($fh, "set terminal png crop\r\n");
         if ($GNUPLOT_VER >= 5.0)
             fwrite($fh, "set colorsequence classic\r\n");
@@ -1461,22 +1466,16 @@ class DataPlotter extends GenericTable {
         fwrite($fh, "\r\n");
         fclose($fh);
 
-
-        $CommandString = "$GNUPLOT $commandfile";
+        $CommandString = "$GNUPLOT $plot_command_file";
         system($CommandString);
-
-        $image_url = $this->url_directory . "tdh/$td_header/PolAngle/$imagename";
-
-
-        $this->TestDataHeader->PlotURL = $image_url;
-        $this->TestDataHeader->Update();
+        $this->sendImage($imagepath, "polangles/");
+        unlink($plot_command_file);
     }
 
     public function Plot_LOLockTest() {
         require(site_get_config_main());
 
         $td_header = $this->TestDataHeader->keyId;
-        $this->url_directory = "FE_" . $this->FESN . "/";
         $this->writedirectory = $main_write_directory  . "FE_" . $this->FESN . "/";
         if (!file_exists($this->writedirectory)) {
             mkdir($this->writedirectory);
