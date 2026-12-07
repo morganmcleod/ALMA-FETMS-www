@@ -5,7 +5,11 @@ require_once($site_classes . '/class.wca.php');
 include('header_js.php');
 
 $keyWCA = $_REQUEST['keyId'] ?? '';
-$wca = new WCA($keyWCA, $fc, WCA::INIT_ALL);
+if ($keyWCA) {
+    $wca = new WCA($keyWCA, $fc, WCA::INIT_ALL);
+} else {
+    $wca = WCA::NewRecord_WCA();
+}
 
 if ((isset($_REQUEST['submit_datafile'])) || (isset($_REQUEST['submitted']))) {
     if ($wca->keyId == '') $wca = WCA::NewRecord_WCA();

@@ -8,6 +8,7 @@ require_once($site_classes . '/class.frontend.php');
 require_once($site_classes . '/class.wcas.php');
 require_once($site_dBcode . '/../dBcode/wcadb.php');
 require_once($site_classes . '/class.spec_functions.php');
+require_once(site_get_config_main());
 require_once($site_dbConnect);
 
 if (!isset($GNUPLOT_VER)) {
@@ -338,21 +339,23 @@ class WCA extends FEComponent {
                         <td>Jitter (fs)</td>
                     </tr>";
 
-        $rpj = $this->db_pull->qpj('select', $this->tdh_phasejitter->keyId);
-        if ($rpj) {
-            while ($rowpj = mysqli_fetch_array($rpj)) {
-                $lo = $rowpj[0];
-                $jitter = $rowpj[1];
-                $pol = $rowpj[2];
+        if ($this->tdh_phasejitter->keyId) {
+            $rpj = $this->db_pull->qpj('select', $this->tdh_phasejitter->keyId);
+            if ($rpj) {
+                while ($rowpj = mysqli_fetch_array($rpj)) {
+                    $lo = $rowpj[0];
+                    $jitter = $rowpj[1];
+                    $pol = $rowpj[2];
 
-                echo   "<tr>
-                            <td>" . round($lo, 0) . "</td>
-                            <td>$pol</td>
-                            <td>" . round($jitter, 1) . "</td>
-                        </tr>";
+                    echo   "<tr>
+                                <td>" . round($lo, 0) . "</td>
+                                <td>$pol</td>
+                                <td>" . round($jitter, 1) . "</td>
+                            </tr>";
+                }
             }
         }
-        echo "</td></table></div>";
+        echo "</table></div>";
     }
     public function DisplayMainData() {
         echo "<div style = 'width: 320px;margin-top:20px'>";
@@ -847,10 +850,13 @@ class WCA extends FEComponent {
         return $output;
     }
     private function loadPowerData($pol) {
+        $allRows = array();
+
+        if (!$this->tdh_outputpower->keyId)
+            return $allRows;
+
         // Load the output power data for one polarization, coarse and fine combined:
         $r = $this->db_pull->q(5, NULL, $pol, $this->fc, $this->tdh_outputpower->keyId);
-
-        $allRows = array();
 
         if ($r) {
             while ($row = mysqli_fetch_array($r))
@@ -977,8 +983,10 @@ class WCA extends FEComponent {
         }
         return $this->maxSafePowerTable;
     }
-    public function Display_MaxSafePowerLevels() {
+    public function Display_MaxSafePowerLevels() {        
         $band = $this->Band;
+        if (!$band)
+            return;
         $powerLimit = $this->maxSafePowerForBand($band);
         $sn = $this->SN;
         $ts = $this->TS;
@@ -1500,6 +1508,7 @@ class WCA extends FEComponent {
         unlink($datafile_name);
     }
     public function Plot_AmplitudeStability() {
+        global $GNUPLOT_VER;
         if (!file_exists($this->writedirectory)) {
             mkdir($this->writedirectory);
         }
@@ -1627,6 +1636,7 @@ class WCA extends FEComponent {
         $this->Plot_AMNoise_Pol0_1();
     }
     private function Plot_AMNoise_DSB() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_amnoise->keyId)
             return;
 
@@ -1735,6 +1745,7 @@ class WCA extends FEComponent {
         system($CommandString);
     }
     private function GetAvgAMNoise($amnzarr, $freqlo) {
+        global $GNUPLOT_VER;
         $sum = 0;
         $count = 0;
         for ($i = 0; $i < count($amnzarr[0]); $i++) {
@@ -1747,6 +1758,7 @@ class WCA extends FEComponent {
         return $avg;
     }
     private function Plot_AMNoise_Pol0_1() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_amnoise->keyId)
             return;
 
@@ -1803,7 +1815,7 @@ class WCA extends FEComponent {
             fwrite($fhc, "set palette model RGB defined (0 'black', 2 'blue', 4 'green', 6 'yellow', 8 'orange', 10 'red')\r\n");
             fwrite($fhc, "set terminal png crop\r\n");
             if ($GNUPLOT_VER >= 5.0)
-                fwrite($fh, "set colorsequence classic\r\n");
+                fwrite($fhc, "set colorsequence classic\r\n");
             fwrite($fhc, "set title '$plot_title'\r\n");
             fwrite($fhc, "set xlabel 'IF (GHz)'\r\n");
             fwrite($fhc, "set ylabel 'LO Frequency (GHz)'\r\n");
@@ -1843,6 +1855,7 @@ class WCA extends FEComponent {
         unlink($datafile_name);
     }
     public function Plot_PhaseNoise() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_phasenoise->keyId)
             return;
 
@@ -1967,6 +1980,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_Isolation() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_isolation->keyId)
             return;
         if (!file_exists($this->writedirectory))
@@ -2130,6 +2144,7 @@ class WCA extends FEComponent {
         }
     }
     private function Plot_OutputPower_vs_frequency() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 
@@ -2251,6 +2266,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_OutputPower_vs_Vd_B1($pol) {
+        global $GNUPLOT_VER;
         // Plot output power vs drain voltage, formatted for band 1 reports.
         if (!$this->tdh_outputpower->keyId)
             return;
@@ -2361,6 +2377,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_OutputPower_vs_Vd($pol) {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 
@@ -2490,6 +2507,7 @@ class WCA extends FEComponent {
         system($CommandString);
     }
     private function Plot_OutputPower_vs_stepsize($pol) {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 

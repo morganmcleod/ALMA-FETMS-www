@@ -1,6 +1,7 @@
 <?php
 
 $mySQL57 = true;
+$port = 3306;
 
 switch ($_SERVER['SERVER_NAME']) {
     case getenv('PHP_HOSTNAME'):

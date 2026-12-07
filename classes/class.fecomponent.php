@@ -80,6 +80,8 @@ class FEComponent extends GenericTable {
     }
 
     public function getComponentDescription() {
+        if (!$this->fkFE_ComponentType)
+            return "";
         $this->dbConnection = site_getDbConnection();
         $q = "SELECT Description FROM ComponentTypes
               WHERE keyId={$this->fkFE_ComponentType};";
