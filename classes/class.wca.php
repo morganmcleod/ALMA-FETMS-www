@@ -8,7 +8,7 @@ require_once($site_classes . '/class.frontend.php');
 require_once($site_classes . '/class.wcas.php');
 require_once($site_dBcode . '/../dBcode/wcadb.php');
 require_once($site_classes . '/class.spec_functions.php');
-require_once($site_get_config_main());
+require_once(site_get_config_main());
 require_once($site_dbConnect);
 
 if (!isset($GNUPLOT_VER)) {
@@ -1814,7 +1814,7 @@ class WCA extends FEComponent {
             fwrite($fhc, "set palette model RGB defined (0 'black', 2 'blue', 4 'green', 6 'yellow', 8 'orange', 10 'red')\r\n");
             fwrite($fhc, "set terminal png crop\r\n");
             if ($GNUPLOT_VER >= 5.0)
-                fwrite($fh, "set colorsequence classic\r\n");
+                fwrite($fhc, "set colorsequence classic\r\n");
             fwrite($fhc, "set title '$plot_title'\r\n");
             fwrite($fhc, "set xlabel 'IF (GHz)'\r\n");
             fwrite($fhc, "set ylabel 'LO Frequency (GHz)'\r\n");
