@@ -338,21 +338,23 @@ class WCA extends FEComponent {
                         <td>Jitter (fs)</td>
                     </tr>";
 
-        $rpj = $this->db_pull->qpj('select', $this->tdh_phasejitter->keyId);
-        if ($rpj) {
-            while ($rowpj = mysqli_fetch_array($rpj)) {
-                $lo = $rowpj[0];
-                $jitter = $rowpj[1];
-                $pol = $rowpj[2];
+        if ($this->tdh_phasejitter->keyId) {
+            $rpj = $this->db_pull->qpj('select', $this->tdh_phasejitter->keyId);
+            if ($rpj) {
+                while ($rowpj = mysqli_fetch_array($rpj)) {
+                    $lo = $rowpj[0];
+                    $jitter = $rowpj[1];
+                    $pol = $rowpj[2];
 
-                echo   "<tr>
-                            <td>" . round($lo, 0) . "</td>
-                            <td>$pol</td>
-                            <td>" . round($jitter, 1) . "</td>
-                        </tr>";
+                    echo   "<tr>
+                                <td>" . round($lo, 0) . "</td>
+                                <td>$pol</td>
+                                <td>" . round($jitter, 1) . "</td>
+                            </tr>";
+                }
             }
         }
-        echo "</td></table></div>";
+        echo "</table></div>";
     }
     public function DisplayMainData() {
         echo "<div style = 'width: 320px;margin-top:20px'>";
@@ -847,10 +849,13 @@ class WCA extends FEComponent {
         return $output;
     }
     private function loadPowerData($pol) {
+        $allRows = array();
+
+        if (!$this->tdh_outputpower->keyId)
+            return $allRows;
+
         // Load the output power data for one polarization, coarse and fine combined:
         $r = $this->db_pull->q(5, NULL, $pol, $this->fc, $this->tdh_outputpower->keyId);
-
-        $allRows = array();
 
         if ($r) {
             while ($row = mysqli_fetch_array($r))
@@ -979,6 +984,8 @@ class WCA extends FEComponent {
     }
     public function Display_MaxSafePowerLevels() {
         $band = $this->Band;
+        if (!$band)
+            return;
         $powerLimit = $this->maxSafePowerForBand($band);
         $sn = $this->SN;
         $ts = $this->TS;

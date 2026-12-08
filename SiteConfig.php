@@ -1,6 +1,6 @@
 <?php
 putenv("STORAGE_TOKEN=NLMSbu2!qFPY96^o");
-putenv("STORAGE_HOSTNAME=https://webapps.cv.nrao.edu/ntc/storage/");
+putenv("STORAGE_HOSTNAME=https://almafe-cld.cv.nrao.edu/storage/");
 date_default_timezone_set('America/Santiago');
 ini_set('display_errors', '1');
 ini_set('memory_limit', '384M');  // needed for IF spectrum plotting.

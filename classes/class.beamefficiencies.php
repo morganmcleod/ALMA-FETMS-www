@@ -83,7 +83,11 @@ class BeamEfficencies extends GenericTable {
 
     public static function getIdFromScanDetails($fkScanDetails) {
         $dbConnection = site_getDbConnection();
-        $query = "SELECT keyBeamEfficiencies FROM BeamEfficiencies WHERE fkScanDetails = $fkScanDetails;";
+        if ($fkScanDetails) {
+            $query = "SELECT keyBeamEfficiencies FROM BeamEfficiencies WHERE fkScanDetails = $fkScanDetails;";
+        } else {
+            return 0;
+        }
         $result = mysqli_query($dbConnection, $query);
         return ADAPT_mysqli_result($result, 0);
     }

@@ -220,10 +220,14 @@ class WCAdb { //extends DBRetrieval {
      * @param boolean $comp- fkFE_Components? (default = NULL)
      */
     public function qDel($keyId, $test_type, $comp = FALSE) {
+        if (!$keyId)
+            return;
         $q = "DELETE FROM $test_type WHERE ";
         if ($comp) {
             if ($test_type == 'FE_ConfigLink') {
                 $q .= "fkFE_Components";
+            } else if ($test_type == 'WCA_LOParams') {
+                $q .= "fkComponent";
             } else {
                 $q .= "fkFE_Component";
             }
