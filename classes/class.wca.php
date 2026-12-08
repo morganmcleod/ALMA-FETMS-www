@@ -8,6 +8,7 @@ require_once($site_classes . '/class.frontend.php');
 require_once($site_classes . '/class.wcas.php');
 require_once($site_dBcode . '/../dBcode/wcadb.php');
 require_once($site_classes . '/class.spec_functions.php');
+require_once($site_get_config_main());
 require_once($site_dbConnect);
 
 if (!isset($GNUPLOT_VER)) {
@@ -1507,6 +1508,7 @@ class WCA extends FEComponent {
         unlink($datafile_name);
     }
     public function Plot_AmplitudeStability() {
+        global $GNUPLOT_VER;
         if (!file_exists($this->writedirectory)) {
             mkdir($this->writedirectory);
         }
@@ -1634,6 +1636,7 @@ class WCA extends FEComponent {
         $this->Plot_AMNoise_Pol0_1();
     }
     private function Plot_AMNoise_DSB() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_amnoise->keyId)
             return;
 
@@ -1754,6 +1757,7 @@ class WCA extends FEComponent {
         return $avg;
     }
     private function Plot_AMNoise_Pol0_1() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_amnoise->keyId)
             return;
 
@@ -1850,6 +1854,7 @@ class WCA extends FEComponent {
         unlink($datafile_name);
     }
     public function Plot_PhaseNoise() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_phasenoise->keyId)
             return;
 
@@ -1974,6 +1979,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_Isolation() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_isolation->keyId)
             return;
         if (!file_exists($this->writedirectory))
@@ -2137,6 +2143,7 @@ class WCA extends FEComponent {
         }
     }
     private function Plot_OutputPower_vs_frequency() {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 
@@ -2258,6 +2265,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_OutputPower_vs_Vd_B1($pol) {
+        global $GNUPLOT_VER;
         // Plot output power vs drain voltage, formatted for band 1 reports.
         if (!$this->tdh_outputpower->keyId)
             return;
@@ -2368,6 +2376,7 @@ class WCA extends FEComponent {
     }
 
     private function Plot_OutputPower_vs_Vd($pol) {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 
@@ -2497,6 +2506,7 @@ class WCA extends FEComponent {
         system($CommandString);
     }
     private function Plot_OutputPower_vs_stepsize($pol) {
+        global $GNUPLOT_VER;
         if (!$this->tdh_outputpower->keyId)
             return;
 

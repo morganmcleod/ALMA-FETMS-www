@@ -44,7 +44,6 @@ class FEComponent extends GenericTable {
 
         $this->ComponentType = $this->getComponentDescription();
 
-
         //Find which Front End this component is in (if any)
         $q = "SELECT Front_Ends.SN,
                      FE_Config.keyFEConfig,
@@ -80,6 +79,8 @@ class FEComponent extends GenericTable {
     }
 
     public function getComponentDescription() {
+        if (!$this->fkFE_ComponentType)
+            return "";
         $this->dbConnection = site_getDbConnection();
         $q = "SELECT Description FROM ComponentTypes
               WHERE keyId={$this->fkFE_ComponentType};";
