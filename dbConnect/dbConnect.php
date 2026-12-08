@@ -25,9 +25,10 @@ switch ($_SERVER['SERVER_NAME']) {
         //         $dbname = 'alma_b1_fetms';
         break;
 
-    case "webapps.cv.nrao.edu":
+    case "almafe-cdl.cv.nrao.edu":
+    case "cdl-webapps-1":
         // database credentials are kept in the /conf/ directory, not in the webserver document root:
-        include("/home/webapps.cv.nrao.edu/conf/mtm-dbConnect.conf");
+        include("/export/home/cdl-webapps-1/almafe-cdl.cv.nrao.edu/etc/mtm-dbConnect.conf");        
         break;
 
     case "band1-fetms":
