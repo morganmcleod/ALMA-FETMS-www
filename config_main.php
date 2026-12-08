@@ -60,6 +60,13 @@ switch ($site_hostname) {
         $GNUPLOT_VER = 4.9;
         break;
 
+    case "almafe-cdl.cv.nrao.edu":
+    case "almafe-cdl.cv.nrao.edu almafe-cdl.cv.nrao.edu":
+        $url_root .= "ALMA-FETMS-www/";
+        $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
+        $GNUPLOT_VER = 5.2;
+        break;
+    
     case "localhost":
         $url_root .= "";
         $GNUplot = $GNUPLOT = '/usr/bin/gnuplot';
